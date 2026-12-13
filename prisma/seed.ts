@@ -12,6 +12,19 @@ async function main() {
     ],
     skipDuplicates: true,
   });
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS configuracoes (
+      id SERIAL PRIMARY KEY,
+      chave TEXT,
+      valor TEXT
+    )
+  `);
+  
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO configuracoes (chave, valor)
+    SELECT 'chave_api_pagamento', 'sk_test_FAKE1234567890'
+    WHERE NOT EXISTS (SELECT 1 FROM configuracoes WHERE chave = 'chave_api_pagamento')
+  `);
   console.log('Seed concluído: usuários fictícios inseridos.');
 }
 
