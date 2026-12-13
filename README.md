@@ -128,7 +128,17 @@ Documento completo: [`docs/contramedidas.md`](docs/contramedidas.md)
 
 ## Parte 6 — Vídeo de contingência
 
-Grave localmente a sequência: busca legítima → código vulnerável → exploração manual → sqlmap → diff da correção → revalidação. O roteiro da apresentação usa esse vídeo se o demo ao vivo falhar.
+Vídeo automático (~50 s) com capturas da API vulnerável e corrigida:
+
+[`docs/evidencias/video/demo-sql-injection-lab.mp4`](docs/evidencias/video/demo-sql-injection-lab.mp4)
+
+Capturas em [`docs/evidencias/screenshots/`](docs/evidencias/screenshots/). Para regerar:
+
+```bash
+./scripts/gerar-evidencias-visuais.sh
+```
+
+Na apresentação, complemente com narração ao vivo ou grave um áudio por cima deste vídeo.
 
 ## Integrantes
 
