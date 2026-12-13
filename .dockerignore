@@ -2,3 +2,6 @@ node_modules
 dist
 .git
 .env
+tools
+docs
+.venv-sqlmap

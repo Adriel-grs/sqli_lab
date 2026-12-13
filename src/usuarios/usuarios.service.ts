@@ -5,9 +5,20 @@ import { PrismaService } from '../prisma/prisma.service';
 export class UsuariosService {
   constructor(private readonly prisma: PrismaService) {}
 
-
-  async buscarPorNomeVulneravel(nome: string) {
-    const query = `SELECT id, nome, email, senha FROM "Usuario" WHERE nome LIKE '%${nome}%'`;
-    return this.prisma.$queryRawUnsafe(query);
+  async buscarPorNome(nome: string) {
+    return this.prisma.usuario.findMany({
+      where: {
+        nome: {
+          contains: nome,
+          mode: 'insensitive',
+        },
+      },
+      select: {
+        id: true,
+        nome: true,
+        email: true,
+        senha: true,
+      },
+    });
   }
 }
