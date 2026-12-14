@@ -1,35 +1,70 @@
-# Contramedidas organizacionais — SQL Injection
+# 🛡️ Contramedidas contra SQL Injection
 
-Complemento à correção técnica (queries parametrizadas / ORM). Medidas acordadas para o contexto do projeto e analogia com um time de desenvolvimento real.
+> **Objetivo:** complementar a correção técnica — uso de consultas parametrizadas e ORM — com práticas de equipe, revisão e resposta a incidentes.
+>
+> **Contexto:** recomendações pensadas para este projeto acadêmico e adaptáveis a um time de desenvolvimento real.
 
-## Revisão de código obrigatória para SQL cru
+---
 
-- Todo uso de `$queryRaw`, `$executeRaw`, `$queryRawUnsafe` ou SQL montado manualmente exige **revisão por pelo menos um segundo desenvolvedor** antes do merge.
-- Checklist na PR: entrada do usuário nunca é interpolada em string SQL; há testes cobrindo o endpoint; não há regressão de performance injustificada.
-- Em auditoria de PR, rejeitar automaticamente padrões como `` `... ${variavel} ...` `` em camadas de acesso a dados.
+## 🧭 Controles em resumo
 
-## SAST no pipeline de CI
+| Camada | Controle | Resultado esperado |
+|---|---|---|
+| Desenvolvimento | Revisão obrigatória de SQL cru | Interpolação insegura não chega ao merge |
+| CI/CD | Análise estática com Semgrep | Padrões perigosos bloqueiam o pipeline |
+| Equipe | Treinamento recorrente | Vulnerabilidades são reconhecidas e prevenidas |
+| Operações | Plano de resposta a incidentes | Contenção e recuperação seguem etapas claras |
 
-- Ferramenta: **Semgrep** com regras para JavaScript/TypeScript e padrões inseguros do Prisma (`queryRawUnsafe`, concatenação em SQL).
-- O workflow em `.github/workflows/security.yml` roda em todo push e pull request para `main`.
-- Falhas de severidade **ERROR** bloqueiam o merge até correção ou exceção documentada (somente em código de laboratório explicitamente marcado).
+---
 
-## Treinamento da equipe
+## 🔍 Revisão de código para SQL cru
 
-- Sessão periódica (ex.: trimestral) sobre OWASP Top 10, com foco em **A03 Injection**.
-- Exercício hands-on interno usando este laboratório (ambiente isolado, dados fictícios).
-- Material de apoio: [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).
+> **Regra principal:** qualquer SQL construído manualmente precisa de uma segunda revisão antes do merge.
 
-## Plano básico de resposta a incidentes
+- Todo uso de `$queryRaw`, `$executeRaw`, `$queryRawUnsafe` ou SQL montado manualmente exige revisão por pelo menos **um segundo desenvolvedor**.
+- Inclua na checklist da pull request:
+  - [ ] Nenhuma entrada do usuário é interpolada diretamente em uma string SQL.
+  - [ ] Há testes cobrindo o endpoint alterado.
+  - [ ] Não foi introduzida regressão de performance injustificada.
+- Rejeite padrões como `` `... ${variavel} ...` `` em camadas de acesso a dados, salvo exceção de laboratório claramente identificada e revisada.
 
-1. **Detecção**: alertas de WAF/SIEM, relatório de cliente ou achado em pentest.
-2. **Contenção**: isolar instância afetada, rotacionar credenciais de banco e APIs, habilitar modo manutenção se necessário.
-3. **Erradicação**: corrigir a query vulnerável, implantar patch em todos os ambientes, revisar outros pontos com `$queryRawUnsafe`.
-4. **Recuperação**: restaurar serviço, validar integridade dos dados (logs, checksums, backups).
-5. **Lições aprendidas**: post-mortem em até 5 dias úteis; atualizar checklist de revisão e regras do SAST.
+---
 
-## Referência técnica no repositório
+## 🚦 Análise estática no pipeline de CI
 
-- Código vulnerável preservado na branch **`vulneravel`** (antes da correção).
-- Evidências de exploração e revalidação em `docs/evidencias/`.
-- Passo a passo completo no [README](../README.md).
+| Configuração | Política |
+|---|---|
+| **Ferramenta** | Semgrep, com regras para JavaScript/TypeScript e padrões inseguros do Prisma, como `queryRawUnsafe` e concatenação de SQL |
+| **Execução** | Em todo push e pull request para `main`, pelo workflow [`security.yml`](../.github/workflows/security.yml) |
+| **Bloqueio** | Achados de severidade **ERROR** impedem o merge até serem corrigidos |
+| **Exceções** | Permitidas somente com justificativa documentada em código de laboratório explicitamente marcado |
+
+> **Critério de aprovação:** nenhum achado `ERROR` sem correção ou exceção aprovada e documentada.
+
+---
+
+## 🎓 Treinamento da equipe
+
+- Realize sessões periódicas — por exemplo, **trimestrais** — sobre OWASP Top 10, com foco em **A03: Injection**.
+- Pratique em exercícios internos usando este laboratório, sempre em ambiente isolado e com dados fictícios.
+- Consulte o material de referência: [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).
+
+---
+
+## 🚨 Plano básico de resposta a incidentes
+
+| Etapa | Ação |
+|---|---|
+| **1. Detecção** | Investigue alertas de WAF/SIEM, relatos de clientes ou achados em pentests. |
+| **2. Contenção** | Isole a instância afetada, rotacione credenciais de banco e APIs e, se necessário, habilite o modo de manutenção. |
+| **3. Erradicação** | Corrija a consulta vulnerável, implante o patch em todos os ambientes e revise outros usos de `$queryRawUnsafe`. |
+| **4. Recuperação** | Restaure o serviço e valide a integridade dos dados usando logs, checksums e backups. |
+| **5. Aprendizado** | Conduza um post-mortem em até **5 dias úteis** e atualize a checklist de revisão e as regras do SAST. |
+
+---
+
+## 📚 Referências do projeto
+
+- A implementação vulnerável está preservada na branch **`vulneravel`**, para fins didáticos.
+- As [evidências de exploração e revalidação](./evidencias/) registram os testes realizados.
+- O passo a passo do laboratório está no [README do projeto](../README.md).
