@@ -80,6 +80,7 @@
           <a class="nav-item active" href="#overview"><span aria-hidden="true">▦</span> Visão geral</a>
           <a class="nav-item" href="#learning"><span aria-hidden="true">⌘</span> Aprendizado</a>
           <a class="nav-item" href="#safety"><span aria-hidden="true">◇</span> Boas práticas</a>
+          <a class="nav-item" href="#cadastro"><span aria-hidden="true">＋</span> Cadastrar cliente</a>
         </nav>
         <div class="sidebar-bottom">
           <div class="safe-card">
@@ -196,6 +197,29 @@
               <div class="panel-foot"><span class="status-dot"></span> PAINEL VISUAL · DADOS ILUSTRATIVOS</div>
             </aside>
           </div>
+          <section class="panel registration-panel" id="cadastro">
+            <div class="section-heading">
+              <div><span class="eyebrow">GESTÃO DE CLIENTES</span><h2>Cadastrar cliente</h2></div>
+              <span class="section-count">NOVO REGISTRO</span>
+            </div>
+            <p class="registration-description">Cadastre um cliente de teste no banco local. A senha é armazenada como hash; não use dados ou senhas reais neste laboratório.</p>
+            <form id="customer-form" class="customer-form">
+              <div class="customer-field">
+                <label for="customer-name">Nome completo</label>
+                <input id="customer-name" name="nome" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Ex.: Alex Silva" required>
+              </div>
+              <div class="customer-field">
+                <label for="customer-email">E-mail</label>
+                <input id="customer-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="alex@exemplo.local" required>
+              </div>
+              <div class="customer-field">
+                <label for="customer-password">Senha de demonstração</label>
+                <input id="customer-password" name="senha" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required>
+              </div>
+              <button class="primary-button customer-submit" type="submit">Cadastrar cliente <span aria-hidden="true">→</span></button>
+              <p id="customer-feedback" class="customer-feedback" role="status" aria-live="polite"></p>
+            </form>
+          </section>
           <footer class="page-footer"><span>SQL LAB <span class="muted">·</span> PROJETO ACADÊMICO</span><span>FEITO PARA APRENDER COM SEGURANÇA <span class="footer-heart">♥</span></span></footer>
         </div>
       </section>

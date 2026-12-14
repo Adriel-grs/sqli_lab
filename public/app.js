@@ -23,3 +23,45 @@ document.querySelector('#logout-button').addEventListener('click', () => {
   displayNameInput.value = '';
   document.title = 'SQL Lab | Acesso de demonstração';
 });
+
+const customerForm = document.querySelector('#customer-form');
+const customerFeedback = document.querySelector('#customer-feedback');
+const customerSubmit = customerForm.querySelector('button[type="submit"]');
+
+customerForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  customerFeedback.textContent = '';
+  customerFeedback.dataset.state = '';
+  customerSubmit.disabled = true;
+
+  try {
+    const response = await fetch('/usuarios/cadastro', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nome: document.querySelector('#customer-name').value,
+        email: document.querySelector('#customer-email').value,
+        senha: document.querySelector('#customer-password').value,
+      }),
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      const message = Array.isArray(result.message)
+        ? result.message.join(' ')
+        : result.message;
+      throw new Error(message || 'Não foi possível cadastrar o cliente.');
+    }
+
+    customerFeedback.textContent = `Cadastro concluído para ${result.nome}.`;
+    customerFeedback.dataset.state = 'success';
+    customerForm.reset();
+  } catch (error) {
+    customerFeedback.textContent = error instanceof Error
+      ? error.message
+      : 'Ocorreu um erro inesperado ao cadastrar o cliente.';
+    customerFeedback.dataset.state = 'error';
+  } finally {
+    customerSubmit.disabled = false;
+  }
+});
