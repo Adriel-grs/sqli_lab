@@ -1,70 +1,74 @@
-# 🛡️ Contramedidas contra SQL Injection
+# Contramedidas contra SQL Injection e outras ameaças
 
-> **Objetivo:** complementar a correção técnica — uso de consultas parametrizadas e ORM — com práticas de equipe, revisão e resposta a incidentes.
->
-> **Contexto:** recomendações pensadas para este projeto acadêmico e adaptáveis a um time de desenvolvimento real.
+Este guia explica o que o projeto já faz e como adotar medidas adicionais. Ferramentas de análise ajudam a encontrar problemas, mas não substituem consultas seguras, controle de acesso e configuração correta.
 
----
+## Controles já presentes
 
-## 🧭 Controles em resumo
+- **Consultas pelo Prisma:** a busca usa `findMany` e `contains`, em vez de montar SQL concatenando a entrada. O Prisma envia os valores como dados da consulta. Evite APIs de SQL cru inseguras, como `$queryRawUnsafe` ([`usuarios.service.ts`](../src/usuarios/usuarios.service.ts)).
+- **Validação do cadastro:** o serviço verifica formato e tamanho de nome, e-mail e senha. Isso rejeita dados inválidos, mas não é a defesa principal contra SQL Injection: consultas parametrizadas continuam necessárias.
+- **SAST com Semgrep no CI:** o workflow executa Semgrep em pushes e pull requests para `main` ([`security.yml`](../.github/workflows/security.yml)).
+- **Isolamento local:** Docker publica API e banco somente em `127.0.0.1`. Isso reduz exposição externa do laboratório; não torna uma consulta vulnerável segura ([`docker-compose.yml`](../docker-compose.yml)).
 
-| Camada | Controle | Resultado esperado |
-|---|---|---|
-| Desenvolvimento | Revisão obrigatória de SQL cru | Interpolação insegura não chega ao merge |
-| CI/CD | Análise estática com Semgrep | Padrões perigosos bloqueiam o pipeline |
-| Equipe | Treinamento recorrente | Vulnerabilidades são reconhecidas e prevenidas |
-| Operações | Plano de resposta a incidentes | Contenção e recuperação seguem etapas claras |
+## Conceitos técnicos
 
----
+- **SAST** (*Static Application Security Testing*): análise do código sem executar a aplicação. Procura padrões suspeitos antes de integrar uma mudança. Pode gerar falsos positivos e não encontra todos os defeitos.
+- **Semgrep:** ferramenta SAST que verifica o código usando regras. Neste projeto, o workflow usa regras para TypeScript, Node.js e OWASP Top 10. Para adicioná-la a outro projeto, crie um workflow no CI que instale/execute Semgrep nas alterações e selecione regras adequadas à linguagem e às tecnologias. Revise os alertas e configure conscientemente quais níveis falham o pipeline; não presuma que qualquer configuração bloqueia todo achado.
+- **CI/CD:** automação que testa e verifica o código ao abrir pull requests ou publicar mudanças. Aqui, GitHub Actions inicia o Semgrep em alterações direcionadas a `main`.
+- **ORM e consultas parametrizadas:** um ORM como Prisma permite consultar o banco usando métodos e valores separados. Não concatene dados do usuário em SQL. Se SQL cru for indispensável, use parâmetros vinculados e revise cuidadosamente nomes de colunas/tabelas dinâmicos, que devem vir de uma lista permitida.
+- **SCA** (*Software Composition Analysis*): verificação das bibliotecas de terceiros e de suas versões vulneráveis. É diferente de SAST, que analisa o código escrito no projeto.
 
-## 🔍 Revisão de código para SQL cru
+## Recomendações eficazes e como adotá-las
 
-> **Regra principal:** qualquer SQL construído manualmente precisa de uma segunda revisão antes do merge.
+### 1. Manter consultas seguras
 
-- Todo uso de `$queryRaw`, `$executeRaw`, `$queryRawUnsafe` ou SQL montado manualmente exige revisão por pelo menos **um segundo desenvolvedor**.
-- Inclua na checklist da pull request:
-  - [ ] Nenhuma entrada do usuário é interpolada diretamente em uma string SQL.
-  - [ ] Há testes cobrindo o endpoint alterado.
-  - [ ] Não foi introduzida regressão de performance injustificada.
-- Rejeite padrões como `` `... ${variavel} ...` `` em camadas de acesso a dados, salvo exceção de laboratório claramente identificada e revisada.
+- Prefira os métodos do Prisma. Não use `$queryRawUnsafe` com dados externos nem construa consultas por concatenação.
+- Para filtros ou ordenações dinâmicas, aceite somente opções de uma lista permitida; parâmetros SQL não servem para substituir nomes de tabelas ou colunas.
+- Adicione testes de integração para as rotas que consultam o banco. Teste entradas comuns, vazias, longas e com caracteres especiais; confirme que elas são tratadas como dados e não alteram a consulta.
+- Inclua revisão de consultas e desses testes na checklist de pull request. Semgrep complementa essa revisão, não a substitui.
 
----
+### 2. Reduzir o acesso do banco
 
-## 🚦 Análise estática no pipeline de CI
+Use uma conta própria para a aplicação, com apenas as permissões necessárias nas tabelas do projeto. Não execute a API com a conta proprietária do banco nem com permissões administrativas. Em produção, remova a publicação da porta do PostgreSQL para o host e permita acesso ao banco somente pela rede interna da aplicação.
 
-| Configuração | Política |
-|---|---|
-| **Ferramenta** | Semgrep, com regras para JavaScript/TypeScript e padrões inseguros do Prisma, como `queryRawUnsafe` e concatenação de SQL |
-| **Execução** | Em todo push e pull request para `main`, pelo workflow [`security.yml`](../.github/workflows/security.yml) |
-| **Bloqueio** | Achados de severidade **ERROR** impedem o merge até serem corrigidos |
-| **Exceções** | Permitidas somente com justificativa documentada em código de laboratório explicitamente marcado |
+**Como adotar:** crie um usuário/role de runtime com privilégios mínimos, configure a aplicação para usar essa conta e mantenha uma conta separada para migrações administrativas. Restrinja também quais serviços e ambientes podem alcançar o banco.
 
-> **Critério de aprovação:** nenhum achado `ERROR` sem correção ou exceção aprovada e documentada.
+### 3. Proteger segredos e configurações
 
----
+Não mantenha senhas reais, chaves ou tokens no código, no Compose ou nos logs. O Compose deste laboratório contém credenciais fixas de exemplo: não as reutilize fora do ambiente local.
 
-## 🎓 Treinamento da equipe
+**Como adotar:** leia credenciais por variáveis de ambiente; localmente, use um arquivo `.env` ignorado pelo Git; em CI e produção, use o cofre de segredos do provedor. Se um segredo for enviado ao repositório, removê-lo do arquivo não basta: revogue-o e gere outro.
 
-- Realize sessões periódicas — por exemplo, **trimestrais** — sobre OWASP Top 10, com foco em **A03: Injection**.
-- Pratique em exercícios internos usando este laboratório, sempre em ambiente isolado e com dados fictícios.
-- Consulte o material de referência: [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).
+### 4. Evitar exposição de dados
 
----
+Retorne somente os campos necessários e nunca envie senhas ou hashes de senha ao cliente. Atualmente, `buscarPorNome` seleciona o campo `senha`; remova-o do `select` e crie um teste que confirme que a resposta não contém esse campo ([`usuarios.service.ts`](../src/usuarios/usuarios.service.ts)).
 
-## 🚨 Plano básico de resposta a incidentes
+### 5. Atualizar e verificar dependências
 
-| Etapa | Ação |
-|---|---|
-| **1. Detecção** | Investigue alertas de WAF/SIEM, relatos de clientes ou achados em pentests. |
-| **2. Contenção** | Isole a instância afetada, rotacione credenciais de banco e APIs e, se necessário, habilite o modo de manutenção. |
-| **3. Erradicação** | Corrija a consulta vulnerável, implante o patch em todos os ambientes e revise outros usos de `$queryRawUnsafe`. |
-| **4. Recuperação** | Restaure o serviço e valide a integridade dos dados usando logs, checksums e backups. |
-| **5. Aprendizado** | Conduza um post-mortem em até **5 dias úteis** e atualize a checklist de revisão e as regras do SAST. |
+Bibliotecas desatualizadas podem conter falhas conhecidas.
 
----
+**Como adotar:** habilite alertas e atualizações automatizadas de dependências (por exemplo, Dependabot) e execute `npm audit` no processo de atualização/CI. Avalie cada alerta e atualize para uma versão corrigida compatível; não ignore alertas sem justificativa.
 
-## 📚 Referências do projeto
+### 6. Controlar acesso e abuso da API
 
-- A implementação vulnerável está preservada na branch **`vulneravel`**, para fins didáticos.
-- As [evidências de exploração e revalidação](./evidencias/) registram os testes realizados.
-- O passo a passo do laboratório está no [README do projeto](../README.md).
+Em uma implantação real, exija autenticação nas rotas privadas e autorização para cada operação. Limite tentativas e volume de requisições para reduzir abuso e indisponibilidade. Esses controles não corrigem SQL Injection.
+
+**Como adotar:** configure autenticação e autorização com guards do NestJS e aplique limites de requisição adequados às rotas. Defina os limites considerando o uso esperado e teste os casos de excesso.
+
+### 7. Tratar erros e registrar eventos com segurança
+
+Não devolva mensagens internas do banco, consultas, credenciais ou stack traces ao cliente. Registre erros relevantes para investigação, mas não grave senhas, tokens ou dados pessoais desnecessários.
+
+**Como adotar:** devolva mensagens genéricas ao cliente, mantenha detalhes técnicos apenas nos logs protegidos do servidor e restrinja quem pode consultá-los. Alerte sobre falhas repetidas e padrões anormais.
+
+### 8. Proteger o tráfego e preparar recuperação
+
+Em produção, use HTTPS entre clientes e API e mantenha o banco fora da rede pública. Faça backups protegidos e teste periodicamente a restauração; um backup não verificado pode não ser recuperável.
+
+**Como adotar:** configure TLS no proxy/API, regras de rede restritivas, backups com acesso limitado e testes documentados de restauração. Mantenha um plano para detectar, conter, corrigir, recuperar e registrar incidentes.
+
+## Referências e evidências
+
+- [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
+- A implementação vulnerável está na branch `vulneravel`, para fins didáticos.
+- Os testes de exploração e revalidação estão em [`evidencias/`](./evidencias/).
+- A arquitetura e o passo a passo estão no [README](../README.md).

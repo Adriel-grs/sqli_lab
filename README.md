@@ -118,13 +118,9 @@ python3 tools/sqlmap/sqlmap.py \
 
 Resultado esperado: payloads manuais não retornam vazamento; sqlmap reporta parâmetro **não injetável** (`docs/evidencias/07-sqlmap-pos-fix.log`).
 
-## Parte 5 — Contramedidas organizacionais
+## Parte 5 — Contramedidas
 
-Documento completo: [`docs/contramedidas.md`](docs/contramedidas.md)
-
-- Revisão de código para SQL cru
-- SAST (Semgrep) em [`.github/workflows/security.yml`](.github/workflows/security.yml)
-- Treinamento e plano básico de resposta a incidentes
+O projeto usa consultas pelo Prisma, valida os dados do cadastro, executa Semgrep no CI e mantém API e banco acessíveis apenas em `127.0.0.1`. O documento de [contramedidas](docs/contramedidas.md) distingue esses controles das recomendações de revisão, treinamento e resposta a incidentes.
 
 ## Parte 6 — Vídeo de contingência
 
