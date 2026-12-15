@@ -95,13 +95,46 @@ curl -X POST "http://127.0.0.1:3000/usuarios/cadastro" \
 
 Essa validação rejeita cadastro malformado. Ela não é o que impede SQL Injection na busca.
 
-## 4. Veja a falha
+## 4. Repita a busca legítima nas duas branches
 
-Na branch `vulneravel`, `GET /usuarios/busca` chama `buscarPorNomeVulneravel`. Esse método monta o SQL colando o parâmetro `nome` numa cláusula `LIKE` e executa com `$queryRawUnsafe`.
+A tela, o endereço e o cadastro são os mesmos. Troque de branch, reconstrua e faça de novo a busca por `Ana`.
 
-O banco deixa de tratar o texto só como busca. Parte dele pode ser lida como SQL. Na exploração deste laboratório, isso fez a busca devolver registros além do nome pedido, inclusive a coluna `senha`, e alcançar a tabela `configuracoes`. Os resultados gravados estão em [`docs/evidencias/`](docs/evidencias/).
+```bash
+git switch vulneravel
+docker compose up -d --build
+```
 
-Para ler o código vulnerável sem sair da `main`:
+| | `vulneravel` | `main` |
+| --- | --- | --- |
+| Campo da tela | pede só o nome | pede nome, e-mail ou ID |
+| Consulta | `buscarPorNomeVulneravel` cola o texto num `LIKE` e executa com `$queryRawUnsafe` | `findMany` manda o texto separado, em `contains` |
+| Resposta da busca | a consulta também seleciona a coluna `senha` | só `id`, `nome`, `email` e `createdAt` |
+
+### Pela tela
+
+1. Abra [http://127.0.0.1:3000](http://127.0.0.1:3000).
+2. Digite `Ana` e clique em **Buscar**.
+3. Confira o cartão. Na `main`, a senha não aparece. Na `vulneravel`, a resposta da API inclui a coluna `senha` porque a consulta a seleciona.
+
+As capturas da seção 3 são da `main`. Na `vulneravel`, o placeholder do campo é “Digite o nome do usuário...”.
+
+### Pelo navegador, direto na API
+
+Com o ambiente no ar, abra:
+
+[http://127.0.0.1:3000/usuarios/busca?nome=Ana](http://127.0.0.1:3000/usuarios/busca?nome=Ana)
+
+O navegador mostra o JSON da busca. Use o mesmo endereço nas duas branches e compare os campos.
+
+### Pelo curl
+
+```bash
+curl -G "http://127.0.0.1:3000/usuarios/busca" --data-urlencode "nome=Ana"
+```
+
+Na `vulneravel`, uma busca deixa de ser só filtro de nome quando o texto muda o sentido do SQL. Neste laboratório, isso chegou a devolver mais registros do que o nome pedido e a alcançar a tabela `configuracoes`. O registro dessa comparação está na `main`, em [`docs/evidencias/`](docs/evidencias/).
+
+Para ler o código da falha sem sair da `main`:
 
 ```bash
 git show vulneravel:src/usuarios/usuarios.service.ts
@@ -144,7 +177,7 @@ Não use `$queryRawUnsafe` com texto vindo do cliente.
 | `docs/ui/` | Capturas do passo a passo na tela |
 | `prisma/schema.prisma` | Tabelas `Usuario` e `configuracoes` |
 | `docs/contramedidas.md` | O que já protege o projeto e o que adotar depois |
-| `docs/evidencias/` | Respostas, capturas e vídeo do teste |
+| `docs/evidencias/` | Respostas, capturas e vídeo do teste, na branch `main` |
 | `.github/workflows/security.yml` | Semgrep no push e no pull request da `main` |
 
 Para regerar capturas e o vídeo, com o ambiente no ar:
