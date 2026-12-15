@@ -25,7 +25,7 @@ export class UsuariosController {
   }
 
   @Get('busca')
-  async buscar(@Query('nome') nome: string) {
-    return this.usuariosService.buscarPorNome(nome ?? '');
+  async buscar(@Query('nome') termo: string) {
+    return this.usuariosService.buscar(termo ?? '');
   }
 }

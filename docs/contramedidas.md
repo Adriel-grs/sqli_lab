@@ -6,6 +6,7 @@ Este guia explica o que o projeto já faz e como adotar medidas adicionais. Ferr
 
 - **Consultas pelo Prisma:** a busca usa `findMany` e `contains`, em vez de montar SQL concatenando a entrada. O Prisma envia os valores como dados da consulta. Evite APIs de SQL cru inseguras, como `$queryRawUnsafe` ([`usuarios.service.ts`](../src/usuarios/usuarios.service.ts)).
 - **Validação do cadastro:** o serviço verifica formato e tamanho de nome, e-mail e senha. Isso rejeita dados inválidos, mas não é a defesa principal contra SQL Injection: consultas parametrizadas continuam necessárias.
+- **Minimização dos dados retornados:** cadastro e busca retornam somente os campos necessários; o hash da senha não é enviado ao cliente ([`usuarios.service.ts`](../src/usuarios/usuarios.service.ts)).
 - **SAST com Semgrep no CI:** o workflow executa Semgrep em pushes e pull requests para `main` ([`security.yml`](../.github/workflows/security.yml)).
 - **Isolamento local:** Docker publica API e banco somente em `127.0.0.1`. Isso reduz exposição externa do laboratório; não torna uma consulta vulnerável segura ([`docker-compose.yml`](../docker-compose.yml)).
 
@@ -40,7 +41,7 @@ Não mantenha senhas reais, chaves ou tokens no código, no Compose ou nos logs.
 
 ### 4. Evitar exposição de dados
 
-Retorne somente os campos necessários e nunca envie senhas ou hashes de senha ao cliente. Atualmente, `buscarPorNome` seleciona o campo `senha`; remova-o do `select` e crie um teste que confirme que a resposta não contém esse campo ([`usuarios.service.ts`](../src/usuarios/usuarios.service.ts)).
+Continue retornando somente os campos necessários e nunca envie senhas ou hashes de senha ao cliente. Adicione um teste de integração que confirme que o campo `senha` não aparece nas respostas de cadastro ou busca ([`usuarios.service.ts`](../src/usuarios/usuarios.service.ts)).
 
 ### 5. Atualizar e verificar dependências
 

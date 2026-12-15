@@ -59,19 +59,28 @@ export class UsuariosService {
     }
   }
 
-  async buscarPorNome(nome: string) {
+  async buscar(termo: string) {
+    const searchTerm = termo.trim();
+    if (!searchTerm) {
+      return [];
+    }
+
+    const filters: Prisma.UsuarioWhereInput[] = [
+      { nome: { contains: searchTerm, mode: 'insensitive' } },
+      { email: { contains: searchTerm, mode: 'insensitive' } },
+    ];
+    const userId = /^\d+$/.test(searchTerm) ? Number(searchTerm) : NaN;
+    if (Number.isSafeInteger(userId) && userId > 0) {
+      filters.push({ id: userId });
+    }
+
     return this.prisma.usuario.findMany({
-      where: {
-        nome: {
-          contains: nome,
-          mode: 'insensitive',
-        },
-      },
+      where: { OR: filters },
       select: {
         id: true,
         nome: true,
         email: true,
-        senha: true,
+        createdAt: true,
       },
     });
   }

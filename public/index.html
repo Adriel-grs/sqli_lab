@@ -3,227 +3,115 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0b1020">
-    <meta name="description" content="Painel didático local para apresentação do laboratório de segurança de banco de dados.">
-    <title>SQL Lab | Acesso de demonstração</title>
+    <meta name="theme-color" content="#14213d">
+    <meta name="description" content="Cadastro e busca de usuários do laboratório local.">
+    <title>UserHub | Gerenciamento de Usuários</title>
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
-    <main id="login-view" class="login-layout">
-      <section class="login-intro">
-        <a class="brand" href="#" aria-label="SQL Lab, início">
-          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
-          <span>sql<span class="brand-accent">lab</span></span>
-        </a>
-        <div class="intro-copy">
-          <span class="eyebrow"><span class="status-dot"></span> AMBIENTE EDUCACIONAL</span>
-          <h1>Aprenda a proteger<br>o que <span>importa.</span></h1>
-          <p>Um espaço seguro para entender como consultas a banco de dados podem falhar — e como construir aplicações mais resilientes.</p>
-        </div>
-        <div class="intro-foot">
-          <span class="intro-line"></span>
-          <span>LABORATÓRIO LOCAL <span class="muted">/</span> VERSÃO 1.0</span>
-        </div>
+    <header class="app-header">
+      <a class="brand" href="/" aria-label="UserHub, início">
+        <svg class="brand-icon" viewBox="0 0 48 40" aria-hidden="true">
+          <path d="M17 20a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-1 4C7.2 24 1 29.5 1 36v2h29v-2c0-6.5-6.2-12-14-12Zm20-4a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-1 4h-3.1c3.4 2.4 5.3 6 5.3 10v4h10v-2c0-6.5-5.3-12-12.2-12Z"/>
+        </svg>
+        <span>User<span>Hub</span></span>
+      </a>
+      <span class="header-user" aria-label="Área de usuários">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="13.5"/>
+          <circle cx="16" cy="12" r="4.3"/>
+          <path d="M7.8 25c1.2-4.1 4.2-6.2 8.2-6.2s7 2.1 8.2 6.2"/>
+        </svg>
+      </span>
+    </header>
+
+    <main class="page-container">
+      <section class="page-heading" aria-labelledby="page-title">
+        <h1 id="page-title">Gerenciamento de Usuários</h1>
+        <p>Pesquise, cadastre e gerencie os usuários do sistema.</p>
       </section>
 
-      <section class="login-panel">
-        <div class="login-card">
-          <div class="mobile-brand brand">
-            <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
-            <span>sql<span class="brand-accent">lab</span></span>
-          </div>
-          <span class="eyebrow">PORTAL DO LABORATÓRIO</span>
-          <h2>Bem-vindo de volta</h2>
-          <p class="form-subtitle">Entre para explorar o painel demonstrativo.</p>
-
-          <div class="demo-notice">
-            <span class="notice-icon" aria-hidden="true">i</span>
-            <p><strong>Modo demonstração.</strong> Este protótipo não autentica nem transmite dados. Não use credenciais reais.</p>
-          </div>
-
-          <form id="login-form">
-            <label for="display-name">Como podemos chamar você?</label>
-            <div class="input-wrap">
-              <span class="input-icon" aria-hidden="true">◎</span>
-              <input id="display-name" name="display-name" type="text" autocomplete="off" placeholder="Seu nome (opcional)" maxlength="40">
-            </div>
-            <button class="primary-button" type="submit">
-              Acessar demonstração <span aria-hidden="true">→</span>
+      <section class="action-panel" aria-label="Buscar ou cadastrar usuário">
+        <form id="search-form" class="search-section">
+          <label class="section-title" for="search-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/></svg>
+            Buscar Usuário
+          </label>
+          <div class="search-controls">
+            <input id="search-input" name="termo" type="search" maxlength="254" placeholder="Digite o nome, e-mail ou ID do usuário..." autocomplete="off">
+            <button class="button button-primary" id="search-button" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/></svg>
+              Buscar
             </button>
-          </form>
-
-          <div class="login-divider"><span>CONTEÚDO DIDÁTICO</span></div>
-          <div class="login-feature">
-            <span class="feature-icon" aria-hidden="true">⌘</span>
-            <div><strong>SQL Injection</strong><span>Conceitos, riscos e prevenção</span></div>
-            <span class="feature-arrow" aria-hidden="true">↗</span>
           </div>
-          <p class="login-legal">Uso exclusivo em ambiente de aula e laboratório local.</p>
+        </form>
+
+        <div class="register-section">
+          <h2 class="section-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Cadastrar Novo Usuário
+          </h2>
+          <button class="button button-outline" id="open-registration" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.3"/><path d="M2.8 20v-1.6c0-3.1 2.6-5.3 6.2-5.3 2.3 0 4.2.9 5.3 2.4M19 8v7m-3.5-3.5h7"/></svg>
+            Cadastrar
+          </button>
         </div>
       </section>
-    </main>
+      <p id="search-status" class="status-message" role="status" aria-live="polite"></p>
 
-    <main id="dashboard-view" class="dashboard hidden">
-      <aside class="sidebar">
-        <a class="brand sidebar-brand" href="#" aria-label="SQL Lab, início">
-          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
-          <span>sql<span class="brand-accent">lab</span></span>
-        </a>
-        <div class="workspace-label">WORKSPACE</div>
-        <div class="workspace-card">
-          <span class="workspace-icon" aria-hidden="true">◈</span>
-          <span><strong>Laboratório local</strong><small>Projeto acadêmico</small></span>
-          <span class="chevron" aria-hidden="true">⌄</span>
+      <section class="results-panel" aria-labelledby="results-title">
+        <div class="results-heading">
+          <h2 id="results-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><circle cx="17.5" cy="8" r="2.5"/><path d="M2 20v-1.4c0-3.2 2.8-5.6 7-5.6s7 2.4 7 5.6V20H2Zm14.1-6.8c3.6.1 5.9 2.1 5.9 4.8v2h-4v-1.4c0-2.1-.7-3.9-1.9-5.4Z"/></svg>
+            Resultados da Busca
+          </h2>
+          <span id="result-count" class="result-count" hidden></span>
         </div>
-        <nav class="side-nav" aria-label="Navegação principal">
-          <span class="nav-caption">MENU PRINCIPAL</span>
-          <a class="nav-item active" href="#overview"><span aria-hidden="true">▦</span> Visão geral</a>
-          <a class="nav-item" href="#learning"><span aria-hidden="true">⌘</span> Aprendizado</a>
-          <a class="nav-item" href="#safety"><span aria-hidden="true">◇</span> Boas práticas</a>
-          <a class="nav-item" href="#cadastro"><span aria-hidden="true">＋</span> Cadastrar cliente</a>
-        </nav>
-        <div class="sidebar-bottom">
-          <div class="safe-card">
-            <span class="safe-icon" aria-hidden="true">✓</span>
-            <strong>Ambiente controlado</strong>
-            <p>Este painel usa conteúdo ilustrativo e não executa consultas.</p>
-            <span class="safe-status"><span class="status-dot"></span> SOMENTE DEMONSTRAÇÃO</span>
-          </div>
-          <button id="logout-button" class="logout-button" type="button"><span aria-hidden="true">↪</span> Sair do painel</button>
-        </div>
-      </aside>
-
-      <section class="main-content" id="overview">
-        <header class="topbar">
-          <div class="breadcrumb">Workspace <span>/</span> <strong>Visão geral</strong></div>
-          <div class="topbar-right">
-            <span class="demo-pill"><span class="status-dot"></span> MODO DEMONSTRAÇÃO</span>
-            <span class="avatar" id="user-avatar">V</span>
-            <span class="user-label" id="user-label">Visitante</span>
-          </div>
-        </header>
-
-        <div class="page-content">
-          <div class="welcome-row">
-            <div>
-              <span class="eyebrow">SEGURANÇA DE BANCO DE DADOS <span class="muted">/</span> 01</span>
-              <h1>Visão geral<span class="heading-period">.</span></h1>
-              <p class="page-subtitle">Um panorama interativo para acompanhar seu laboratório de aprendizado.</p>
+        <div id="results-content" class="results-content">
+          <div class="empty-state">
+            <div class="empty-illustration" aria-hidden="true">
+              <svg viewBox="0 0 112 80">
+                <circle cx="42" cy="24" r="11"/>
+                <circle cx="66" cy="26" r="9"/>
+                <path d="M18 60c0-11 9-19 24-19s24 8 24 19v4H18v-4Zm50-18c13 1 21 8 21 18v4H69v-4c0-7-2-13-6-17h5Z"/>
+                <circle class="search-lens" cx="79" cy="55" r="13"/>
+                <path class="search-handle" d="m88.5 64.5 11 11"/>
+              </svg>
             </div>
-            <span class="date-chip"><span aria-hidden="true">◷</span> AMBIENTE LOCAL</span>
+            <h3>Realize uma busca para visualizar os usuários</h3>
+            <p>Digite um termo acima e clique em Buscar.</p>
           </div>
-
-          <section class="welcome-banner">
-            <div class="banner-copy">
-              <span class="banner-label"><span class="banner-spark">✦</span> TRILHA DE APRENDIZADO</span>
-              <h2>Entenda a vulnerabilidade.<br><span>Aprenda a evitá-la.</span></h2>
-              <p>Explore os fundamentos de SQL Injection e conheça práticas que ajudam a manter aplicações e dados mais seguros.</p>
-              <a class="banner-link" href="#learning">Explorar conteúdo <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="banner-art" aria-hidden="true">
-              <div class="art-orbit orbit-one"></div>
-              <div class="art-orbit orbit-two"></div>
-              <div class="art-core"><span>DB</span><i></i></div>
-              <span class="art-chip chip-one">SQL</span>
-              <span class="art-chip chip-two">SAFE</span>
-              <span class="art-chip chip-three">&lt;/&gt;</span>
-            </div>
-          </section>
-
-          <section class="stats-grid" aria-label="Resumo do laboratório">
-            <article class="stat-card">
-              <div class="stat-top"><span>CONTEÚDOS</span><span class="stat-icon violet">▤</span></div>
-              <div class="stat-value">04</div>
-              <div class="stat-foot"><span class="stat-dot violet-dot"></span> Módulos introdutórios</div>
-            </article>
-            <article class="stat-card">
-              <div class="stat-top"><span>PROGRESSO</span><span class="stat-icon cyan">◉</span></div>
-              <div class="stat-value">01<span class="stat-total"> / 04</span></div>
-              <div class="progress-track"><span></span></div>
-              <div class="stat-foot">Trilha demonstrativa</div>
-            </article>
-            <article class="stat-card">
-              <div class="stat-top"><span>AMBIENTE</span><span class="stat-icon green">◇</span></div>
-              <div class="stat-value stat-word">LOCAL</div>
-              <div class="stat-foot"><span class="status-dot"></span> Sem conexão externa</div>
-            </article>
-          </section>
-
-          <div class="content-grid">
-            <section class="panel learning-panel" id="learning">
-              <div class="section-heading">
-                <div><span class="eyebrow">COMECE POR AQUI</span><h2>Trilha de aprendizado</h2></div>
-                <span class="section-count">01 — 04</span>
-              </div>
-              <a href="#safety" class="lesson-row">
-                <span class="lesson-number">01</span>
-                <span class="lesson-icon lesson-violet" aria-hidden="true">⌘</span>
-                <span class="lesson-copy"><strong>O que é SQL Injection?</strong><small>Entenda o conceito e por que a validação importa.</small></span>
-                <span class="lesson-tag">INTRODUÇÃO</span>
-                <span class="row-arrow" aria-hidden="true">→</span>
-              </a>
-              <a href="#safety" class="lesson-row">
-                <span class="lesson-number">02</span>
-                <span class="lesson-icon lesson-cyan" aria-hidden="true">⌁</span>
-                <span class="lesson-copy"><strong>Como consultas são construídas</strong><small>Conheça a diferença entre dados e comandos.</small></span>
-                <span class="lesson-tag muted-tag">EM BREVE</span>
-                <span class="row-arrow" aria-hidden="true">→</span>
-              </a>
-              <a href="#safety" class="lesson-row">
-                <span class="lesson-number">03</span>
-                <span class="lesson-icon lesson-green" aria-hidden="true">✓</span>
-                <span class="lesson-copy"><strong>Prevenção com parâmetros</strong><small>Boas práticas para proteger consultas.</small></span>
-                <span class="lesson-tag muted-tag">EM BREVE</span>
-                <span class="row-arrow" aria-hidden="true">→</span>
-              </a>
-              <a href="#safety" class="lesson-row last-lesson">
-                <span class="lesson-number">04</span>
-                <span class="lesson-icon lesson-orange" aria-hidden="true">⌕</span>
-                <span class="lesson-copy"><strong>Validação e defesa em profundidade</strong><small>Camadas adicionais para reduzir riscos.</small></span>
-                <span class="lesson-tag muted-tag">EM BREVE</span>
-                <span class="row-arrow" aria-hidden="true">→</span>
-              </a>
-            </section>
-
-            <aside class="panel safety-panel" id="safety">
-              <div class="section-heading">
-                <div><span class="eyebrow">LEMBRETE</span><h2>Uso responsável</h2></div>
-                <span class="shield-icon" aria-hidden="true">◇</span>
-              </div>
-              <p>Estude vulnerabilidades somente em aplicações próprias ou em ambientes onde você tem autorização explícita.</p>
-              <div class="safety-rule"><span>01</span><span>Use dados fictícios no laboratório.</span></div>
-              <div class="safety-rule"><span>02</span><span>Não exponha o serviço à internet.</span></div>
-              <div class="safety-rule"><span>03</span><span>Prefira consultas parametrizadas.</span></div>
-              <div class="panel-foot"><span class="status-dot"></span> PAINEL VISUAL · DADOS ILUSTRATIVOS</div>
-            </aside>
-          </div>
-          <section class="panel registration-panel" id="cadastro">
-            <div class="section-heading">
-              <div><span class="eyebrow">GESTÃO DE CLIENTES</span><h2>Cadastrar cliente</h2></div>
-              <span class="section-count">NOVO REGISTRO</span>
-            </div>
-            <p class="registration-description">Cadastre um cliente de teste no banco local. A senha é armazenada como hash; não use dados ou senhas reais neste laboratório.</p>
-            <form id="customer-form" class="customer-form">
-              <div class="customer-field">
-                <label for="customer-name">Nome completo</label>
-                <input id="customer-name" name="nome" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Ex.: Alex Silva" required>
-              </div>
-              <div class="customer-field">
-                <label for="customer-email">E-mail</label>
-                <input id="customer-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="alex@exemplo.local" required>
-              </div>
-              <div class="customer-field">
-                <label for="customer-password">Senha de demonstração</label>
-                <input id="customer-password" name="senha" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required>
-              </div>
-              <button class="primary-button customer-submit" type="submit">Cadastrar cliente <span aria-hidden="true">→</span></button>
-              <p id="customer-feedback" class="customer-feedback" role="status" aria-live="polite"></p>
-            </form>
-          </section>
-          <footer class="page-footer"><span>SQL LAB <span class="muted">·</span> PROJETO ACADÊMICO</span><span>FEITO PARA APRENDER COM SEGURANÇA <span class="footer-heart">♥</span></span></footer>
         </div>
       </section>
+
+      <footer class="page-footer">UserHub <span>·</span> Laboratório local</footer>
     </main>
+
+    <dialog id="registration-dialog" class="registration-dialog" aria-labelledby="registration-title">
+      <form id="registration-form" class="registration-form">
+        <div class="dialog-heading">
+          <div>
+            <span class="dialog-eyebrow">NOVO REGISTRO</span>
+            <h2 id="registration-title">Cadastrar usuário</h2>
+            <p>Preencha os dados para adicionar um usuário.</p>
+          </div>
+          <button id="close-registration" class="close-button" type="button" aria-label="Fechar formulário">×</button>
+        </div>
+        <label for="user-name">Nome completo</label>
+        <input id="user-name" name="nome" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Ex.: Ana Silva" required>
+        <label for="user-email">E-mail</label>
+        <input id="user-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="ana@exemplo.com" required>
+        <label for="user-password">Senha</label>
+        <input id="user-password" name="senha" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required>
+        <p class="form-note">A senha será armazenada como hash. Use apenas dados fictícios neste laboratório.</p>
+        <p id="registration-status" class="registration-status" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" id="cancel-registration" type="button">Cancelar</button>
+          <button class="button button-primary" id="registration-submit" type="submit">Cadastrar usuário</button>
+        </div>
+      </form>
+    </dialog>
+
     <script src="/app.js" defer></script>
   </body>
 </html>
