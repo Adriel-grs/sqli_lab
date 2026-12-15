@@ -49,23 +49,43 @@ O volume guarda o banco entre as subidas. Para zerar os dados:
 docker compose down -v
 ```
 
-## 3. Faça uma busca normal
+## 3. Use a tela
 
-O seed cria quatro usuários fictícios: Ana, Bruno, Carla e Admin.
+Abra [http://127.0.0.1:3000](http://127.0.0.1:3000). A página começa vazia: nada é listado até você buscar.
 
-Na tela, busque `Ana`. Pela API, na `main`:
+![Tela inicial do UserHub, com a busca vazia e o botão Cadastrar](docs/ui/01-tela-inicial.png)
+
+O seed já cria quatro usuários fictícios: Ana, Bruno, Carla e Admin. Data e ID do cartão mudam conforme o banco local.
+
+### Buscar
+
+1. No campo **Buscar Usuário**, digite um nome, um e-mail ou um ID.
+2. Clique em **Buscar**.
+3. O cartão mostra nome, e-mail, ID e data de cadastro. A senha não aparece.
+
+![Busca por Ana, com um usuário encontrado](docs/ui/02-busca-ana.png)
+
+Se ninguém corresponder, a área de resultados avisa que a busca não achou usuário.
+
+Na `main`, o mesmo campo procura por nome, por e-mail e, se o texto for só número, por ID. O mesmo pedido pela API:
 
 ```bash
 curl -G "http://127.0.0.1:3000/usuarios/busca" --data-urlencode "nome=Ana"
 ```
 
-A resposta traz `id`, `nome`, `email` e `createdAt` de Ana. A senha não volta.
+### Cadastrar
 
-Na `main`, o mesmo campo também procura por e-mail e, se o texto for um número, por `id`.
+1. Clique em **Cadastrar**.
+2. Preencha nome (2 a 80 caracteres), e-mail e senha (8 a 128 caracteres). Use só dados fictícios.
+3. Clique em **Cadastrar usuário**.
 
-## 4. Cadastre um usuário
+![Formulário de cadastro com nome, e-mail e senha fictícios](docs/ui/03-cadastro.png)
 
-Na tela, use **Cadastrar**. Pela API:
+A senha é gravada com hash `scrypt`. E-mail repetido é recusado. Se o cadastro der certo, a tela fecha o formulário, busca o nome novo e mostra o cartão, com a mensagem de sucesso.
+
+![Diego Teste cadastrado e exibido no resultado da busca](docs/ui/04-cadastrado.png)
+
+O mesmo cadastro pela API:
 
 ```bash
 curl -X POST "http://127.0.0.1:3000/usuarios/cadastro" \
@@ -73,11 +93,9 @@ curl -X POST "http://127.0.0.1:3000/usuarios/cadastro" \
   -d '{"nome":"Diego Teste","email":"diego@teste.local","senha":"senha1234"}'
 ```
 
-O serviço exige nome de 2 a 80 caracteres, e-mail válido e senha de 8 a 128 caracteres. A senha é gravada com hash `scrypt`. E-mail repetido responde conflito.
-
 Essa validação rejeita cadastro malformado. Ela não é o que impede SQL Injection na busca.
 
-## 5. Veja a falha
+## 4. Veja a falha
 
 Na branch `vulneravel`, `GET /usuarios/busca` chama `buscarPorNomeVulneravel`. Esse método monta o SQL colando o parâmetro `nome` numa cláusula `LIKE` e executa com `$queryRawUnsafe`.
 
@@ -89,7 +107,7 @@ Para ler o código vulnerável sem sair da `main`:
 git show vulneravel:src/usuarios/usuarios.service.ts
 ```
 
-## 6. Veja a correção
+## 5. Veja a correção
 
 Na `main`, a busca usa `findMany`. O termo vai em `contains`, separado do texto da consulta. O Prisma envia esse valor como dado. Aspas e palavras de SQL digitadas na busca não mudam o comando.
 
@@ -108,7 +126,7 @@ return this.prisma.$queryRaw`
 
 Não use `$queryRawUnsafe` com texto vindo do cliente.
 
-## 7. Confira os dois resultados
+## 6. Confira os dois resultados
 
 1. Suba a `vulneravel` com `docker compose up -d --build`.
 2. Faça a busca por `Ana` e confirme que o usuário aparece.
@@ -116,13 +134,14 @@ Não use `$queryRawUnsafe` com texto vindo do cliente.
 4. Volte para a `main`, reconstrua e repita a busca por `Ana`. Ela continua funcionando.
 5. Os mesmos testes, depois da correção, não devolvem o vazamento. O registro está em `docs/evidencias/05-pos-fix-bypass.json`, `06-pos-fix-union.json` e `07-sqlmap-pos-fix.log`.
 
-## 8. Onde está cada coisa
+## 7. Onde está cada coisa
 
 | Caminho | Função |
 | --- | --- |
 | `src/usuarios/usuarios.service.ts` | Busca corrigida e cadastro |
 | `src/usuarios/usuarios.controller.ts` | `GET /usuarios/busca` e `POST /usuarios/cadastro` |
 | `public/` | Interface em [http://127.0.0.1:3000](http://127.0.0.1:3000) |
+| `docs/ui/` | Capturas do passo a passo na tela |
 | `prisma/schema.prisma` | Tabelas `Usuario` e `configuracoes` |
 | `docs/contramedidas.md` | O que já protege o projeto e o que adotar depois |
 | `docs/evidencias/` | Respostas, capturas e vídeo do teste |
