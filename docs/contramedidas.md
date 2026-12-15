@@ -17,6 +17,17 @@ Este guia explica o que o projeto já faz e como adotar medidas adicionais. Ferr
 - **CI/CD:** automação que testa e verifica o código ao abrir pull requests ou publicar mudanças. Aqui, GitHub Actions inicia o Semgrep em alterações direcionadas a `main`.
 - **ORM e consultas parametrizadas:** um ORM como Prisma permite consultar o banco usando métodos e valores separados. Não concatene dados do usuário em SQL. Se SQL cru for indispensável, use parâmetros vinculados e revise cuidadosamente nomes de colunas/tabelas dinâmicos, que devem vir de uma lista permitida.
 - **SCA** (*Software Composition Analysis*): verificação das bibliotecas de terceiros e de suas versões vulneráveis. É diferente de SAST, que analisa o código escrito no projeto.
+- **DAST** (*Dynamic Application Security Testing*): testa a aplicação em execução por meio de requisições. O sqlmap automatiza a verificação de parâmetros HTTP para identificar possíveis SQL injections; precisa alcançar um ambiente ativo e autorizado.
+
+### Comparação das análises
+
+| Abordagem | Ferramenta neste contexto | O que analisa | Quando e onde executar | Limitações |
+|-----------|---------------------------|---------------|------------------------|------------|
+| **SAST** | Semgrep | Código-fonte e padrões potencialmente inseguros, sem iniciar a aplicação. | No CI, em pushes e pull requests para `main`. | Pode gerar falsos positivos e não observa o comportamento real da aplicação. |
+| **SCA** | Ferramenta de análise de dependências (por exemplo, `npm audit` ou Dependabot) | Bibliotecas declaradas e versões com vulnerabilidades conhecidas. | Na instalação/atualização de dependências e no CI; revisar alertas e aplicar versões corrigidas compatíveis. | Não encontra falhas na lógica própria da aplicação e depende de vulnerabilidades catalogadas. |
+| **DAST** | sqlmap | Aplicação em execução e parâmetros HTTP que possam permitir SQL Injection. | Em ambiente local ou de teste isolado, com autorização, antes de liberar mudanças. Este laboratório registra a execução e a revalidação em [`evidencias/`](./evidencias/). | Só cobre os endpoints e fluxos exercitados; um resultado sem achados não prova que a aplicação está livre de falhas. |
+
+As abordagens são complementares: SAST e SCA ajudam a encontrar problemas no código e nas dependências; DAST verifica comportamentos observáveis na aplicação em execução. Nenhuma delas substitui consultas parametrizadas, revisão e testes.
 
 ## Recomendações eficazes e como adotá-las
 
@@ -66,6 +77,12 @@ Não devolva mensagens internas do banco, consultas, credenciais ou stack traces
 Em produção, use HTTPS entre clientes e API e mantenha o banco fora da rede pública. Faça backups protegidos e teste periodicamente a restauração; um backup não verificado pode não ser recuperável.
 
 **Como adotar:** configure TLS no proxy/API, regras de rede restritivas, backups com acesso limitado e testes documentados de restauração. Mantenha um plano para detectar, conter, corrigir, recuperar e registrar incidentes.
+
+### 9. Testar a aplicação em execução (DAST)
+
+Use sqlmap somente contra a própria aplicação em um ambiente local ou de teste isolado, com autorização explícita. Mantenha dados fictícios, limite o teste aos endpoints previstos e não execute varreduras contra sistemas de terceiros ou produção. Para este laboratório, o [README](../README.md) documenta como executar o sqlmap contra `127.0.0.1` e comparar a versão vulnerável com a corrigida; os resultados estão em [`evidencias/`](./evidencias/).
+
+Após corrigir um achado, repita o teste no mesmo ambiente e confirme também que as buscas legítimas continuam funcionando. Ausência de detecção pelo sqlmap é evidência complementar, não garantia de segurança; mantenha consultas parametrizadas e os testes de integração.
 
 ## Referências e evidências
 
